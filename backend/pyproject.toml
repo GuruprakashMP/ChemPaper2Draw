@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chempaper2draw-backend"
+version = "0.1.0"
+description = "FastAPI backend for ChemPaper2Draw: extract editable chemical structures from research paper PDFs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "python-multipart>=0.0.9",
+    "pymupdf>=1.24",
+    "rdkit>=2024.3.1",
+    "opencv-python-headless>=4.9",
+    "numpy>=1.26",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+# Optional ML recognition engines. MolScribe (PyTorch) works on Linux/Windows/macOS.
+molscribe = ["MolScribe", "torch>=2.0", "huggingface_hub"]
+# DECIMER requires TensorFlow; native Windows is not supported by recent TF (use WSL2/Docker).
+decimer = ["decimer>=2.6", "decimer-segmentation>=1.4"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4"]
+ignore = ["B008"]  # FastAPI Depends() in defaults is idiomatic
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
