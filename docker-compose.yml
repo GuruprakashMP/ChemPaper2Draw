@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      # Set to "molscribe" (PyTorch) or "decimer" (TensorFlow) for automatic
+      # structure recognition; the default image ships without ML weights.
+      args:
+        INSTALL_ML: ${INSTALL_ML:-none}
+    ports:
+      - "8000:8000"
+    volumes:
+      - app-data:/srv/data
+    environment:
+      CP2D_CORS_ORIGINS: '["http://localhost:3000"]'
+      # For PostgreSQL, uncomment (and the db service below):
+      # CP2D_DATABASE_URL: postgresql+psycopg://chempaper:chempaper@db:5432/chempaper
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: chempaper
+  #     POSTGRES_PASSWORD: chempaper
+  #     POSTGRES_DB: chempaper
+  #   volumes:
+  #     - db-data:/var/lib/postgresql/data
+
+volumes:
+  app-data:
+  # db-data:
