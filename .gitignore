@@ -38,3 +38,4 @@ models/weights/
 Thumbs.db
 .idea/
 .vscode/
+.claude/
